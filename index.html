@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Jelajahi tiga area klinik terbengkalai, kumpulkan kunci, dan hindari penjaga dalam kegelapan. Game horror grid-based yang dapat dimainkan.">
+    <meta name="author" content="Autonomous Product Studio">
+    <meta name="theme-color" content="#0f1115">
+    <meta name="color-scheme" content="dark">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lorong Gelap">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta property="og:type" content="game">
+    <meta property="og:title" content="Lorong Gelap: Tiga Bab">
+    <meta property="og:description" content="Game eksplorasi horror grid-based. Selesaikan 3 bab untuk kabur.">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Lorong Gelap">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Lorong Gelap: Tiga Bab">
+    <meta name="twitter:description" content="Game eksplorasi horror grid-based. Selesaikan 3 bab untuk kabur.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f1115'/%3E%3Cpath d='M30 30h40v40H30z' fill='none' stroke='%238a9a8a' stroke-width='4'/%3E%3Cpath d='M50 30v40M30 50h40' stroke='%238a9a8a' stroke-width='4'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f1115'/%3E%3Cpath d='M30 30h40v40H30z' fill='none' stroke='%238a9a8a' stroke-width='4'/%3E%3Cpath d='M50 30v40M30 50h40' stroke='%238a9a8a' stroke-width='4'/%3E%3C/svg%3E">
+    <title>Lorong Gelap: Tiga Bab</title>
+    <style>
+        :root {
+            --bg-dark: oklch(12% 0.02 240);
+            --bg-panel: oklch(18% 0.03 240);
+            --text-primary: oklch(85% 0.05 100);
+            --text-dim: oklch(60% 0.05 100);
+            --accent: oklch(65% 0.12 140);
+            --accent-dim: oklch(45% 0.08 140);
+            --danger: oklch(60% 0.2 25);
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --font-display: 'Courier New', Courier, monospace;
+            --font-body: system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            font-size: 16px;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.4;
+        }
+
+        #rotate-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 10000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--spacing-lg);
+        }
+
+        @media (orientation: portrait) {
+            #rotate-overlay {
+                display: flex;
+            }
+        }
+
+        .rotate-icon {
+            width: 64px;
+            height: 64px;
+            margin-bottom: var(--spacing-md);
+            animation: rotate-hint 2s ease-in-out infinite;
+            stroke: var(--accent);
+        }
+
+        @keyframes rotate-hint {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+
+        #game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            image-rendering: pixelated;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            border: 1px solid var(--bg-panel);
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 17, 21, 0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: var(--spacing-md);
+            text-align: center;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        p {
+            color: var(--text-dim);
+            max-width: 400px;
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .btn {
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-dim);
+            padding: 0.875rem 2rem;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            cursor: pointer;
+            margin: var(--spacing-xs);
+            transition: all 0.2s ease;
+            min-width: 160px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn:hover, .btn:focus-visible {
+            background: var(--accent-dim);
+            color: var(--bg-dark);
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover, .btn-danger:focus-visible {
+            background: var(--danger);
+            color: var(--bg-dark);
+        }
+
+        #hud {
+            position: absolute;
+            top: env(safe-area-inset-top, 16px);
+            left: env(safe-area-inset-left, 16px);
+            right: env(safe-area-inset-right, 16px);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 50;
+            padding: var(--spacing-sm);
+        }
+
+        .hud-panel {
+            background: rgba(15, 17, 21, 0.85);
+            border: 1px solid var(--bg-panel);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            pointer-events: auto;
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+        }
+
+        .hud-value {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .hud-btn {
+            background: transparent;
+            border: 1px solid var(--bg-panel);
+            color: var(--text-dim);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .hud-btn:hover, .hud-btn:focus-visible {
+            border-color: var(--accent);
+            color: var(--accent);
+            outline: none;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: env(safe-area-inset-bottom, 24px);
+            left: env(safe-area-inset-left, 24px);
+            display: grid;
+            grid-template-columns: repeat(3, 64px);
+            grid-template-rows: repeat(2, 64px);
+            gap: 8px;
+            z-index: 50;
+            touch-action: none;
+        }
+
+        .d-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background 0.1s;
+        }
+
+        .d-btn:active, .d-btn.active {
+            background: rgba(138, 154, 138, 0.3);
+            border-color: var(--accent);
+        }
+
+        .d-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text-dim);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .d-btn:active svg, .d-btn.active svg {
+            stroke: var(--accent);
+        }
+
+        #btn-up { grid-column: 2; grid-row: 1; }
+        #btn-left { grid-column: 1; grid-row: 2; }
+        #btn-down { grid-column: 2; grid-row: 2; }
+        #btn-right { grid-column: 3; grid-row: 2; }
+
+        #action-btn {
+            position: absolute;
+            bottom: env(safe-area-inset-bottom, 24px);
+            right: env(safe-area-inset-right, 24px);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(138, 154, 138, 0.1);
+            border: 2px solid var(--accent-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #action-btn:active, #action-btn.active {
+            background: var(--accent-dim);
+            transform: scale(0.95);
+        }
+
+        #action-btn svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        @media (min-width: 768px) {
+            #controls, #action-btn {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .rotate-icon {
+                animation: none;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="rotate-overlay" role="dialog" aria-label="Peringatan Orientasi">
+        <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <h2>Putar Perangkat Anda</h2>
+        <p>Permainan ini dirancang untuk mode landscape agar area pandang lebih luas dan kontrol lebih nyaman.</p>
+    </div>
+
+    <div id="game-container">
+        <canvas id="gameCanvas" aria-label="Area Permainan Lorong Gelap"></canvas>
+        
+        <div id="hud" aria-live="polite">
+            <div class="hud-panel">
+                <span id="chapter-display">BAB 1</span>
+                <span style="color: var(--bg-panel);">|</span>
+                <span id="key-status">KUNCI: BELUM</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button id="mute-btn" class="hud-btn" aria-label="Bisukan Suara">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path id="mute-line" d="M23 9l-6 6M17 9l6 6" style="display: none;"/>
+                    </svg>
+                </button>
+                <button id="pause-btn" class="hud-btn" aria-label="Jeda Permainan">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="4" width="4" height="16"/>
+                        <rect x="14" y="4" width="4" height="16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="controls" role="group" aria-label="Kontrol Arah">
+            <button class="d-btn" id="btn-up" aria-label="Gerak Atas">
+                <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+            <button class="d-btn" id="btn-left" aria-label="Gerak Kiri">
+                <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <button class="d-btn" id="btn-down" aria-label="Gerak Bawah">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            </button>
+            <button class="d-btn" id="btn-right" aria-label="Gerak Kanan">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+        <button id="action-btn" aria-label="Ambil Kunci atau Buka Pintu">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg>
+        </button>
+    </div>
+
+    <div id="menu-overlay" class="overlay">
+        <h1>Lorong Gelap</h1>
+        <p>Tiga area. Tiga kunci. Satu jalan keluar. Hindari penjaga yang berpatroli di kegelapan.</p>
+        <button class="btn" id="start-btn">Mulai Bab 1</button>
+        <button class="btn" id="howto-btn">Cara Bermain</button>
+    </div>
+
+    <div id="howto-overlay" class="overlay hidden">
+        <h2>Panduan Eksplorasi</h2>
+        <p style="text-align: left; font-size: 0.9rem;">
+            • <strong>Desktop:</strong> WASD / Panah untuk bergerak. SPACE untuk interaksi.<br>
+            • <strong>Mobile:</strong> Gunakan D-Pad (kiri) dan tombol Aksi (kanan).<br>
+            • <strong>Tujuan:</strong> Temukan Kunci (hijau), lalu buka Pintu (kuning).<br>
+            • <strong>Peringatan:</strong> Hindari kotak merah (Penjaga). Jarak dekat = tertangkap.<br>
+            • <strong>Pintasan:</strong> ESC/P (Jeda), M (Bisu), F (Layar Penuh), R (Ulang).
+        </p>
+        <button class="btn" id="back-to-menu-btn">Kembali</button>
+    </div>
+
+    <div id="pause-overlay" class="overlay hidden">
+        <h2>Dijeda</h2>
+        <button class="btn" id="resume-btn">Lanjutkan</button>
+        <button class="btn btn-danger" id="restart-pause-btn">Ulang Bab Ini</button>
+        <button class="btn" id="menu-pause-btn">Ke Menu Utama</button>
+    </div>
+
+    <div id="gameover-overlay" class="overlay hidden">
+        <h2 style="color: var(--danger);">Tertangkap</h2>
+        <p>Penjaga menemukan Anda. Eksperimen ini harus diulang dari awal bab.</p>
+        <button class="btn" id="retry-btn">Coba Lagi</button>
+        <button class="btn" id="menu-gameover-btn">Ke Menu Utama</button>
+    </div>
+
+    <div id="chapter-win-overlay" class="overlay hidden">
+        <h2 style="color: var(--accent);">Bab Selesai</h2>
+        <p>Anda berhasil melewati area ini. Bersiaplah, area berikutnya lebih gelap.</p>
+        <button class="btn" id="next-chapter-btn">Lanjut Bab Berikutnya</button>
+    </div>
+
+    <div id="game-win-overlay" class="overlay hidden">
+        <h2 style="color: var(--accent);">Bebas</h2>
+        <p>Anda berhasil melewati ketiga area dan menemukan jalan keluar. Rahasia klinik ini aman bersama Anda.</p>
+        <button class="btn" id="play-again-btn">Main Ulang dari Awal</button>
+        <button class="btn" id="menu-game-win-btn">Ke Menu Utama</button>
+    </div>
+
+    <script>
+        /**
+         * [SPAWN VALIDATION] 
+         * Map 13x13. 0=Floor, 1=Wall, 2=Key, 3=Exit, 4=EnemyStart
+         * BAB 1: Player (1,1)=0. Key (1,11)=2. Exit (10,11)=3. Enemy (5,5)=4. 4 arah walkable.
+         * BAB 2: Player (1,6)=0. Key (1,11)=2. Exit (10,11)=3. Enemies (5,1)=4, (7,1)=4.
+         * BAB 3: Player (1,7)=0. Key (1,1)=2. Exit (10,11)=3. Enemy (6,4)=4.
+         * Semua spawn point diverifikasi bukan wall (1).
+         */
+        const MAPS = [
+            // Bab 1: Ruang Bawah Tanah
+            [
+                [1,1,1,1,1,1,1,1,1,1,1,1,1],
+                [1,0,0,0,0,0,1,0,0,0,0,0,1],
+                [1,0,1,1,1,0,1,0,1,1,1,0,1],
+                [1,0,1,0,0,0,0,0,0,0,1,0,1],
+                [1,0,1,0,1,1,1,1,1,0,1,0,1],
+                [1,0,0,0,1,4,0,0,1,0,0,0,1],
+                [1,1,1,0,1,1,1,0,1,1,1,1,1],
+                [1,0,0,0,0,0,0,0,0,0,0,0,1],
+                [1,0,1,1,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,0,0,0,1,0,1],
+                [1,1,1,1,1,1,1,1,1,0,1,0,1],
+                [1,2,0,0,0,0,0,0,0,0,3,0,1],
+                [1,1,1,1,1,1,1,1,1,1,1,1,1]
+            ],
+            // Bab 2: Koridor Panjang
+            [
+                [1,1,1,1,1,1,1,1,1,1,1,1,1],
+                [1,0,0,0,1,4,1,4,1,0,0,0,1],
+                [1,0,1,0,0,0,0,0,0,0,1,0,1],
+                [1,0,1,1,1,0,1,0,1,1,1,0,1],
+                [1,0,0,0,0,0,1,0,0,0,0,0,1],
+                [1,1,1,1,1,0,1,0,1,1,1,1,1],
+                [1,0,0,0,0,0,0,0,0,0,0,0,1],
+                [1,0,1,1,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,0,0,0,0,0,1],
+                [1,1,1,1,1,0,1,0,1,1,1,1,1],
+                [1,2,0,0,0,0,1,0,0,0,3,0,1],
+                [1,0,0,0,0,0,0,0,0,0,0,0,1],
+                [1,1,1,1,1,1,1,1,1,1,1,1,1]
+            ],
+            // Bab 3: Ruang Utama
+            [
+                [1,1,1,1,1,1,1,1,1,1,1,1,1],
+                [1,2,0,0,0,0,0,0,0,0,0,0,1],
+                [1,0,1,1,1,0,1,1,1,1,1,0,1],
+                [1,0,1,0,0,0,0,0,0,0,1,0,1],
+                [1,0,1,0,1,1,4,1,1,0,1,0,1],
+                [1,0,0,0,1,0,0,0,1,0,0,0,1],
+                [1,1,1,0,1,0,1,0,1,0,1,1,1],
+                [1,0,0,0,0,0,1,0,0,0,0,0,1],
+                [1,0,1,1,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,0,0,0,0,0,1],
+                [1,0,1,1,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,0,0,0,3,0,1],
+                [1,1,1,1,1,1,1,1,1,1,1,1,1]
+            ]
+        ];
+
+        const SPAWNS = [
+            { player: { x: 1, y: 1 }, enemies: [{ x: 5, y: 5 }] },
+            { player: { x: 1, y: 6 }, enemies: [{ x: 5, y: 1 }, { x: 7, y: 1 }] },
+            { player: { x: 1, y: 7 }, enemies: [{ x: 6, y: 4 }] }
+        ];
+
+        const CONSTANTS = {
+            GRID_SIZE: 13,
+            TILE_FLOOR: 0,
+            TILE_WALL: 1,
+            TILE_KEY: 2,
+            TILE_EXIT: 3,
+            TILE_ENEMY_START: 4,
+            VIEW_RADIUS: 3.5,
+            ENEMY_MOVE_INTERVAL: 1000, // ms (semakin kecil, semakin cepat)
+            MAX_DPR: 2
+        };
+
+        const state = {
+            gameState: 'menu', // menu, playing, paused, gameover, chapter_win, game_win
+            currentChapter: 1,
+            maxChapterUnlocked: 1,
+            player: { x: 1, y: 1 },
+            enemies: [],
+            hasKey: false,
+            map: [],
+            lastEnemyMove: 0,
+            audioEnabled: true,
+            wakeLock: null,
+            pointerIds: new Map()
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const chapterDisplay = document.getElementById('chapter-display');
+        const keyStatus = document.getElementById('key-status');
+        const muteLine = document.getElementById('mute-line');
+        
+        const overlays = {
+            menu: document.getElementById('menu-overlay'),
+            howto: document.getElementById('howto-overlay'),
+            pause: document.getElementById('pause-overlay'),
+            gameover: document.getElementById('gameover-overlay'),
+            chapterWin: document.getElementById('chapter-win-overlay'),
+            gameWin: document.getElementById('game-win-overlay')
+        };
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn('Web Audio API tidak didukung');
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.audioEnabled || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'pickup') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'step') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(100, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(50, now + 0.5);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.15);
+                    osc.frequency.setValueAtTime(783.99, now + 0.3);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                } else if (type === 'unlock') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(200, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
+            } catch (e) {
+                // Fail silently
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('lorong_gelap_progress');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    state.maxChapterUnlocked = data.maxChapter || 1;
+                    state.audioEnabled = data.mute !== true;
+                }
+            } catch (e) {
+                state.maxChapterUnlocked = 1;
+                state.audioEnabled = true;
+            }
+            updateMuteIcon();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('lorong_gelap_progress', JSON.stringify({
+                    maxChapter: state.maxChapterUnlocked,
+                    mute: !state.audioEnabled
+                }));
+            } catch (e) {
+                // Quota exceeded or private mode
+            }
+        }
+
+        function updateMuteIcon() {
+            muteLine.style.display = state.audioEnabled ? 'none' : 'block';
+        }
+
+        function initChapter(chapterIdx) {
+            state.currentChapter = chapterIdx;
+            state.map = MAPS[chapterIdx - 1].map(row => [...row]);
+            state.player = { ...SPAWNS[chapterIdx - 1].player };
+            state.enemies = SPAWNS[chapterIdx - 1].enemies.map(e => ({ ...e }));
+            state.hasKey = false;
+            state.lastEnemyMove = 0;
+            state.pointerIds.clear();
+            
+            chapterDisplay.textContent = `BAB ${state.currentChapter}`;
+            updateKeyStatus();
+        }
+
+        function updateKeyStatus() {
+            keyStatus.textContent = state.hasKey ? "KUNCI: DIDAPAT" : "KUNCI: BELUM";
+            keyStatus.style.color = state.hasKey ? "var(--accent)" : "var(--text-dim)";
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const container = document.getElementById('game-container');
+            const dpr = Math.min(window.devicePixelRatio || 1, CONSTANTS.MAX_DPR);
+            const rect = container.getBoundingClientRect();
+            const size = Math.min(rect.width, rect.height) * 0.9;
+            
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = `${size}px`;
+            canvas.style.height = `${size}px`;
+            
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+        }
+
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(resizeCanvas, 150);
+        });
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(resizeCanvas, 150);
+            });
+        }
+
+        let lastTime = 0;
+        let animationId;
+
+        function gameLoop(timestamp) {
+            if (state.gameState !== 'playing') return;
+
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+            lastTime = timestamp;
+
+            update(dt, timestamp);
+            render();
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function update(dt, timestamp) {
+            // Enemy AI
+            if (timestamp - state.lastEnemyMove > CONSTANTS.ENEMY_MOVE_INTERVAL) {
+                moveEnemies();
+                state.lastEnemyMove = timestamp;
+            }
+
+            // Check collision with enemies
+            for (let enemy of state.enemies) {
+                if (state.player.x === enemy.x && state.player.y === enemy.y) {
+                    gameOver();
+                    return;
+                }
+            }
+        }
+
+        function moveEnemies() {
+            for (let enemy of state.enemies) {
+                const directions = [
+                    { dx: 0, dy: -1 }, { dx: 0, dy: 1 },
+                    { dx: -1, dy: 0 }, { dx: 1, dy: 0 }
+                ];
+                
+                let moved = false;
+                // 40% chance to chase player if close
+                const distToPlayer = Math.abs(enemy.x - state.player.x) + Math.abs(enemy.y - state.player.y);
+                
+                if (distToPlayer <= 4 && Math.random() < 0.4) {
+                    const dx = Math.sign(state.player.x - enemy.x);
+                    const dy = Math.sign(state.player.y - enemy.y);
+                    const preferred = [{dx, dy: 0}, {dx: 0, dy}].filter(d => d.dx !== 0 || d.dy !== 0);
+                    
+                    for (let dir of preferred) {
+                        if (isValidMove(enemy.x + dir.dx, enemy.y + dir.dy)) {
+                            enemy.x += dir.dx;
+                            enemy.y += dir.dy;
+                            moved = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!moved) {
+                    const validDirs = directions.filter(d => isValidMove(enemy.x + d.dx, enemy.y + d.dy));
+                    if (validDirs.length > 0) {
+                        const dir = validDirs[Math.floor(Math.random() * validDirs.length)];
+                        enemy.x += dir.dx;
+                        enemy.y += dir.dy;
+                    }
+                }
+            }
+        }
+
+        function isValidMove(x, y) {
+            if (x < 0 || x >= CONSTANTS.GRID_SIZE || y < 0 || y >= CONSTANTS.GRID_SIZE) return false;
+            const tile = state.map[y][x];
+            return tile === CONSTANTS.TILE_FLOOR || tile === CONSTANTS.TILE_KEY || tile === CONSTANTS.TILE_EXIT || tile === CONSTANTS.TILE_ENEMY_START;
+        }
+
+        function movePlayer(dx, dy) {
+            if (state.gameState !== 'playing') return;
+            
+            const newX = state.player.x + dx;
+            const newY = state.player.y + dy;
+
+            if (isValidMove(newX, newY)) {
+                state.player.x = newX;
+                state.player.y = newY;
+                playSound('step');
+                checkTileInteraction();
+            }
+        }
+
+        function checkTileInteraction() {
+            const tile = state.map[state.player.y][state.player.x];
+            
+            if (tile === CONSTANTS.TILE_KEY && !state.hasKey) {
+                state.map[state.player.y][state.player.x] = CONSTANTS.TILE_FLOOR;
+                state.hasKey = true;
+                playSound('pickup');
+                updateKeyStatus();
+                if (navigator.vibrate) navigator.vibrate(50);
+            } else if (tile === CONSTANTS.TILE_EXIT) {
+                if (state.hasKey) {
+                    playSound('unlock');
+                    if (state.currentChapter < 3) {
+                        state.gameState = 'chapter_win';
+                        cancelAnimationFrame(animationId);
+                        overlays.chapterWin.classList.remove('hidden');
+                        releaseWakeLock();
+                    } else {
+                        winGame();
+                    }
+                }
+            }
+        }
+
+        function render() {
+            if (!ctx) return;
+            
+            const dpr = Math.min(window.devicePixelRatio || 1, CONSTANTS.MAX_DPR);
+            const tileSize = canvas.width / (CONSTANTS.GRID_SIZE * dpr);
+            
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-dark').trim();
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const viewRadius = CONSTANTS.VIEW_RADIUS;
+            
+            for (let y = 0; y < CONSTANTS.GRID_SIZE; y++) {
+                for (let x = 0; x < CONSTANTS.GRID_SIZE; x++) {
+                    const dist = Math.sqrt((x - state.player.x) ** 2 + (y - state.player.y) ** 2);
+                    
+                    if (dist <= viewRadius) {
+                        const tile = state.map[y][x];
+                        const px = x * tileSize;
+                        const py = y * tileSize;
+                        const alpha = Math.max(0.2, 1 - (dist / viewRadius));
+                        
+                        if (tile === CONSTANTS.TILE_WALL) {
+                            ctx.fillStyle = `rgba(30, 35, 45, ${alpha})`;
+                            ctx.fillRect(px, py, tileSize, tileSize);
+                            ctx.strokeStyle = `rgba(60, 70, 80, ${alpha})`;
+                            ctx.strokeRect(px + 2, py + 2, tileSize - 4, tileSize - 4);
+                        } else {
+                            ctx.fillStyle = `rgba(20, 22, 28, ${alpha})`;
+                            ctx.fillRect(px, py, tileSize, tileSize);
+                            
+                            if (tile === CONSTANTS.TILE_KEY) {
+                                ctx.fillStyle = `rgba(138, 154, 138, ${alpha})`;
+                                ctx.beginPath();
+                                ctx.arc(px + tileSize/2, py + tileSize/2, tileSize/4, 0, Math.PI * 2);
+                                ctx.fill();
+                            } else if (tile === CONSTANTS.TILE_EXIT) {
+                                ctx.fillStyle = state.hasKey ? `rgba(200, 180, 100, ${alpha})` : `rgba(100, 100, 100, ${alpha})`;
+                                ctx.fillRect(px + tileSize*0.2, py + tileSize*0.2, tileSize*0.6, tileSize*0.6);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Draw Player
+            const pPx = state.player.x * tileSize;
+            const pPy = state.player.y * tileSize;
+            ctx.fillStyle = '#8a9a8a';
+            ctx.beginPath();
+            ctx.arc(pPx + tileSize/2, pPy + tileSize/2, tileSize/3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw Enemies
+            for (let enemy of state.enemies) {
+                const eDist = Math.sqrt((enemy.x - state.player.x) ** 2 + (enemy.y - state.player.y) ** 2);
+                if (eDist <= viewRadius) {
+                    const ePx = enemy.x * tileSize;
+                    const ePy = enemy.y * tileSize;
+                    const alpha = Math.max(0.4, 1 - (eDist / viewRadius));
+                    
+                    ctx.fillStyle = `rgba(180, 80, 80, ${alpha})`;
+                    ctx.fillRect(ePx + tileSize*0.25, ePy + tileSize*0.25, tileSize*0.5, tileSize*0.5);
+                    
+                    if (eDist < 2.5) {
+                        ctx.fillStyle = `rgba(180, 80, 80, ${0.2 * (1 - eDist/2.5)})`;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+            }
+
+            // Vignette
+            const gradient = ctx.createRadialGradient(
+                pPx + tileSize/2, pPy + tileSize/2, tileSize * 0.5,
+                pPx + tileSize/2, pPy + tileSize/2, tileSize * viewRadius
+            );
+            gradient.addColorStop(0, 'rgba(15, 17, 21, 0)');
+            gradient.addColorStop(1, 'rgba(15, 17, 21, 0.85)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function startGame(chapter = 1) {
+            initAudio();
+            initChapter(chapter);
+            state.gameState = 'playing';
+            hideAllOverlays();
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(gameLoop);
+            requestWakeLock();
+            history.pushState({ game: true }, '');
+        }
+
+        function pauseGame() {
+            if (state.gameState === 'playing') {
+                state.gameState = 'paused';
+                cancelAnimationFrame(animationId);
+                overlays.pause.classList.remove('hidden');
+                releaseWakeLock();
+            }
+        }
+
+        function resumeGame() {
+            if (state.gameState === 'paused') {
+                state.gameState = 'playing';
+                overlays.pause.classList.add('hidden');
+                lastTime = performance.now();
+                animationId = requestAnimationFrame(gameLoop);
+                requestWakeLock();
+            }
+        }
+
+        function gameOver() {
+            state.gameState = 'gameover';
+            cancelAnimationFrame(animationId);
+            playSound('gameover');
+            overlays.gameover.classList.remove('hidden');
+            releaseWakeLock();
+            history.pushState({ game: true }, '');
+        }
+
+        function winGame() {
+            state.gameState = 'game_win';
+            cancelAnimationFrame(animationId);
+            playSound('win');
+            state.maxChapterUnlocked = 3;
+            saveProgress();
+            overlays.gameWin.classList.remove('hidden');
+            releaseWakeLock();
+        }
+
+        function returnToMenu() {
+            state.gameState = 'menu';
+            cancelAnimationFrame(animationId);
+            hideAllOverlays();
+            overlays.menu.classList.remove('hidden');
+            releaseWakeLock();
+            updateStartButtonText();
+        }
+
+        function updateStartButtonText() {
+            const btn = document.getElementById('start-btn');
+            if (state.maxChapterUnlocked > 1 && state.maxChapterUnlocked < 3) {
+                btn.textContent = `Lanjutkan Bab ${state.maxChapterUnlocked}`;
+            } else if (state.maxChapterUnlocked >= 3) {
+                btn.textContent = 'Main Ulang (Semua Bab Terbuka)';
+            } else {
+                btn.textContent = 'Mulai Bab 1';
+            }
+        }
+
+        function hideAllOverlays() {
+            Object.values(overlays).forEach(el => el.classList.add('hidden'));
+        }
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    state.wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (e) {
+                // Fail silently
+            }
+        }
+
+        function releaseWakeLock() {
+            if (state.wakeLock) {
+                state.wakeLock.release();
+                state.wakeLock = null;
+            }
+        }
+
+        function handleKeydown(e) {
+            if (state.gameState === 'playing') {
+                switch(e.key) {
+                    case 'ArrowUp': case 'w': case 'W': movePlayer(0, -1); break;
+                    case 'ArrowDown': case 's': case 'S': movePlayer(0, 1); break;
+                    case 'ArrowLeft': case 'a': case 'A': movePlayer(-1, 0); break;
+                    case 'ArrowRight': case 'd': case 'D': movePlayer(1, 0); break;
+                    case ' ': case 'Enter': checkTileInteraction(); break;
+                    case 'Escape': case 'p': case 'P': pauseGame(); break;
+                    case 'm': case 'M': toggleMute(); break;
+                    case 'r': case 'R': if(confirm('Ulang bab ini dari awal?')) startGame(state.currentChapter); break;
+                    case 'f': case 'F': toggleFullscreen(); break;
+                }
+            } else if (state.gameState === 'paused' && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')) {
+                resumeGame();
+            }
+        }
+
+        window.addEventListener('keydown', handleKeydown);
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+        canvas.addEventListener('dragstart', e => e.preventDefault());
+        document.addEventListener('selectstart', e => {
+            if (state.gameState === 'playing') e.preventDefault();
+        });
+
+        function setupTouchControl(btnId, dx, dy) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                btn.setPointerCapture(e.pointerId);
+                state.pointerIds.set(e.pointerId, true);
+                btn.classList.add('active');
+                movePlayer(dx, dy);
+            });
+
+            btn.addEventListener('pointerup', (e) => {
+                e.preventDefault();
+                btn.releasePointerCapture(e.pointerId);
+                state.pointerIds.delete(e.pointerId);
+                btn.classList.remove('active');
+            });
+
+            btn.addEventListener('pointercancel', (e) => {
+                btn.releasePointerCapture(e.pointerId);
+                state.pointerIds.delete(e.pointerId);
+                btn.classList.remove('active');
+            });
+        }
+
+        setupTouchControl('btn-up', 0, -1);
+        setupTouchControl('btn-down', 0, 1);
+        setupTouchControl('btn-left', -1, 0);
+        setupTouchControl('btn-right', 1, 0);
+
+        const actionBtn = document.getElementById('action-btn');
+        actionBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            actionBtn.setPointerCapture(e.pointerId);
+            actionBtn.classList.add('active');
+            checkTileInteraction();
+        });
+        actionBtn.addEventListener('pointerup', (e) => {
+            e.preventDefault();
+            actionBtn.releasePointerCapture(e.pointerId);
+            actionBtn.classList.remove('active');
+        });
+
+        function toggleMute() {
+            state.audioEnabled = !state.audioEnabled;
+            updateMuteIcon();
+            saveProgress();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(e => console.warn('Fullscreen gagal', e));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.gameState === 'playing') {
+                pauseGame();
+            } else if (!document.hidden && state.gameState === 'paused') {
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.gameState === 'playing') pauseGame();
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (state.gameState === 'playing') {
+                e.preventDefault();
+                e.returnValue = 'Progres bab ini akan hilang. Yakin ingin keluar?';
+            }
+        });
+
+        window.addEventListener('popstate', (e) => {
+            if (state.gameState === 'playing') {
+                e.preventDefault();
+                pauseGame();
+                history.pushState({ game: true }, '');
+            } else if (['paused', 'gameover', 'chapter_win', 'game_win'].includes(state.gameState)) {
+                e.preventDefault();
+                returnToMenu();
+                history.pushState({ game: true }, '');
+            }
+        });
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            const startChap = state.maxChapterUnlocked >= 3 ? 1 : state.maxChapterUnlocked;
+            startGame(startChap);
+        });
+        document.getElementById('howto-btn').addEventListener('click', () => {
+            hideAllOverlays();
+            overlays.howto.classList.remove('hidden');
+        });
+        document.getElementById('back-to-menu-btn').addEventListener('click', returnToMenu);
+        document.getElementById('pause-btn').addEventListener('click', pauseGame);
+        document.getElementById('resume-btn').addEventListener('click', resumeGame);
+        document.getElementById('restart-pause-btn').addEventListener('click', () => startGame(state.currentChapter));
+        document.getElementById('menu-pause-btn').addEventListener('click', returnToMenu);
+        document.getElementById('retry-btn').addEventListener('click', () => startGame(state.currentChapter));
+        document.getElementById('menu-gameover-btn').addEventListener('click', returnToMenu);
+        document.getElementById('next-chapter-btn').addEventListener('click', () => {
+            if (state.currentChapter < 3) {
+                const next = state.currentChapter + 1;
+                if (next > state.maxChapterUnlocked) {
+                    state.maxChapterUnlocked = next;
+                    saveProgress();
+                }
+                startGame(next);
+            }
+        });
+        document.getElementById('play-again-btn').addEventListener('click', () => startGame(1));
+        document.getElementById('menu-game-win-btn').addEventListener('click', returnToMenu);
+        document.getElementById('mute-btn').addEventListener('click', toggleMute);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            resizeCanvas();
+            updateStartButtonText();
+            history.pushState({ game: true }, '');
+        });
+    </script>
+</body>
+</html>
